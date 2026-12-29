@@ -33,3 +33,5 @@ python3 -m http.server
 Потом открой `http://localhost:8000`.
 
 Шрифты Oranienbaum и Golos Text, лицензия SIL OFL 1.1.
+
+Код можно свободно копировать и менять, лицензия [MIT](LICENSE).
