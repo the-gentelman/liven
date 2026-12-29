@@ -35,13 +35,9 @@ function createSound(onThunder) {
     clearTimeout(timer); timer = setTimeout(strike, (26 - 16 * level + Math.random() * 14) * 1000);
   }
   timer = setTimeout(strike, 5000);
-  const finger = createFinger(ac, squash);
   return {
     set(name, v) { if (name === 'thunder') level = v; gains[name].gain.setTargetAtTime(v * v, ac.currentTime, .12); },
     play(on) { live = on; rest(); if (on) ac.resume(); out.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, on ? .5 : .25); },
-        touch() { ac.resume(); rest(); },
-    rub(dx, dy, dt) { rest(); if (ac.state === 'running') finger.move(dx, dy, dt); else ac.resume(); },
-    lift() { finger.lift(); },
-    bell() { ac.resume(); rest(); [523, 784, 1046].forEach((f, i) => { const o = ac.createOscillator(), g = vol(0), t = ac.currentTime + i * .22; o.frequency.value = f; chain(o, g, ac.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 2.4); o.start(t); o.stop(t + 2.5); }); },
+        bell() { ac.resume(); rest(); [523, 784, 1046].forEach((f, i) => { const o = ac.createOscillator(), g = vol(0), t = ac.currentTime + i * .22; o.frequency.value = f; chain(o, g, ac.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 2.4); o.start(t); o.stop(t + 2.5); }); },
   };
 }

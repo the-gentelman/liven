@@ -43,14 +43,6 @@
   $('mode').onclick = () => { state.mode = MODES[(MODES.indexOf(state.mode) + 1) % MODES.length]; rest = false; left = state.mode * 60; save(); draw(); };
   $('mix').oninput = e => { state.mix[e.target.dataset.k] = +e.target.value; save(); drawMix(); };
   $('presets').onclick = e => { const p = PRESETS[e.target.dataset.p]; if (p) { state.mix = { ...p }; save(); drawMix(); } };
-  // Звук пальца: нажимать не нужно, хватает движения. Браузер пускает звук только после первого клика или касания на странице
-  let spot = null; const CONTROL = 'button,label,input', unlock = () => { wake(); sound?.touch(); };
-  addEventListener('pointerdown', e => { spot = null; if (e.pointerType === 'mouse') unlock(); }); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { spot = null; sound?.lift(); unlock(); } }); addEventListener('keydown', unlock);
-  addEventListener('pointermove', e => {
-    if (!e.isPrimary) return; const was = spot, now = { x: e.clientX, y: e.clientY, t: e.timeStamp }; if (e.target.closest?.(CONTROL)) { spot = null; return; }
-    const dt = was ? (now.t - was.t) / 1000 : 0; if (was && dt < .004) return; spot = now; if (was && dt < .2) sound?.rub(now.x - was.x, now.y - was.y, dt);
-  });
-  addEventListener('pointercancel', () => { spot = null; sound?.lift(); }); document.addEventListener('pointerleave', () => { spot = null; sound?.lift(); });
   setInterval(() => { if (playing && Date.now() >= end) finish(); draw(); }, 250);
   drawMix(); draw();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {}); // работа без интернета
