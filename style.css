@@ -1,0 +1,37 @@
+@font-face{font-family:"Oranienbaum";src:url(fonts/oranienbaum-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Oranienbaum";src:url(fonts/oranienbaum-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Golos Text";src:url(fonts/golos-text-cyrillic-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";src:url(fonts/golos-text-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#0d2f38,#4a2f3f 62%,#0a1f26) fixed #0a1f26;color:#fff;color-scheme:dark;font:17px/1.4 "Golos Text",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh;overflow-x:clip}
+#glass{position:fixed;inset:0;width:100%;height:100%;z-index:-1;touch-action:none}
+h1,#clock,#mix label{font-family:Oranienbaum,"Times New Roman",serif;font-weight:400;margin:0;line-height:1}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;padding:14px max(3vw,18px)}
+h1{font-size:34px}
+nav{display:flex;flex-wrap:wrap;gap:0 24px}
+button{font:600 17px/1.2 "Golos Text",system-ui,sans-serif;color:inherit;background:none;border:0;min-height:46px;cursor:pointer;padding:0;text-shadow:0 1px 8px #0008}
+button:hover{text-decoration:underline;text-underline-offset:6px}
+button:focus-visible{outline:3px solid #ffd45e;outline-offset:5px;border-radius:4px}
+main{touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;user-select:none;-webkit-user-select:none}
+#clock{font-size:min(37vw,58vh);line-height:.82;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 4px 50px #0007;pointer-events:none}
+#line{margin:22px 0 14px;font-size:clamp(17px,1.5vw,21px);text-shadow:0 1px 10px #000a;min-height:1.4em}
+.go{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;align-items:center}
+#start{background:#fff;color:#0a1f26;border-radius:40px;padding:14px 34px;text-shadow:none;font-size:19px}
+#start:hover{background:#ffd45e;text-decoration:none}
+#mix{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 2vw;padding:18px max(3vw,18px) 20px}
+/* Слово само показывает громкость: яркая часть заполняется слева направо */
+#mix label{position:relative;font-size:clamp(28px,5vw,96px);--v:0%;padding:.08em 0;color:#ffffff52}
+#mix span::after{content:attr(data-t);position:absolute;left:0;top:.08em;color:#fff;clip-path:inset(-20% calc(100% - var(--v)) -20% 0);text-shadow:none}
+#mix input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#mix label:focus-within{outline:3px solid #ffd45e;outline-offset:4px;border-radius:4px}
+@media(max-width:600px){#mix{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between}#mix label{font-size:min(12.5vw,54px)}}
+@media(max-height:560px){#mix label{font-size:clamp(28px,4.4vw,50px)}#line{margin:10px 0 4px}}
+
+/* Идёт таймер, человека нет: остаются часы, стекло и дождь. Касание возвращает всё */
+header,#line,.go,#mix{transition:opacity .5s}
+.calm header,.calm #line,.calm .go,.calm #mix{opacity:0;pointer-events:none;transition-duration:2s}
+.calm{cursor:none}
+[hidden]{display:none!important}
+@media(max-width:600px){#full{display:none}}
+@media(prefers-reduced-motion:reduce){header,#line,.go,#mix{transition:none!important}}

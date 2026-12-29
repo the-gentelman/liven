@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ливень: звуки для учёбы</title>
+<meta name="claude:search" content="Фокус-таймер со звуками дождя, грома, ветра, костра, поезда и сверчков. Ночной город за запотевшим стеклом, по которому можно водить пальцем; громкость меняется прямо на словах. Помодоро 25 и 50 минут. Rain sounds, ambient mixer, focus timer, WebGL rain on glass.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Дождь за запотевшим окном, шесть живых звуков и таймер для учёбы. Работает без интернета.">
+<meta name="theme-color" content="#0a1f26">
+<meta property="og:title" content="Ливень: звуки для учёбы">
+<meta property="og:description" content="Дождь за запотевшим окном, шесть живых звуков и таймер для учёбы.">
+<meta property="og:image" content="cover.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="glass" aria-hidden="true"></canvas>
+<header><h1>Ливень</h1><nav id="presets" aria-label="Готовые наборы"></nav></header>
+<main>
+  <div id="clock" role="timer"></div>
+  <p id="line" aria-live="polite"></p>
+  <div class="go"><button id="start" type="button"></button><button id="mode" type="button"></button><button id="reset" type="button">Сбросить</button><button id="full" type="button" hidden>На весь экран</button></div>
+</main>
+<section id="mix" aria-label="Громкость звуков"></section>
+<noscript><p style="padding:0 18px">Чтобы пошёл дождь, включи JavaScript.</p></noscript>
+<script src="drops.js"></script>
+<script src="glass.js"></script>
+<script src="finger.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
