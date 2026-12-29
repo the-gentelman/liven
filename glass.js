@@ -34,7 +34,7 @@ void main(){
   vec2 q=gl_FragCoord.xy/res,uv=(gl_FragCoord.xy-vec2(.5*res.x,0.))/res.y;
   // Карта капель: rg это наклон поверхности воды, a толщина. Порог по толщине сплавляет соседние капли
   vec4 m=texture2D(drops,q);float k=smoothstep(.36,.6,m.a);vec2 n=(m.rg-.5)*2.*k;
-  vec2 w=texture2D(wipe,q).rg;float clear=clamp(max(k,max(smoothstep(.08,.75,w.r),smoothstep(.06,.7,w.g)*.88)),0.,1.);
+  vec2 w=texture2D(wipe,q).rg;float clear=clamp(max(k,max(smoothstep(.08,.75,w.r),smoothstep(.05,.8,w.g)*.7)),0.,1.);
   float wide=max(1.,res.x/res.y*.62);vec2 p=uv;p.x/=wide;
   vec3 c=city(p,mix(1.,.1,clear));float css=res.y/high;vec2 g=gl_FragCoord.xy/css;
   vec3 fogged=c*.9+vec3(.085,.115,.125)+(mist(mat2(.86,.5,-.5,.86)*g/5.3)*.075+mist(mat2(.8,-.6,.6,.8)*g/8.6+31.)*.085)*(.55+c*1.6);c=mix(fogged,c*1.12,clear);
@@ -52,27 +52,32 @@ void main(){
   // Капля как картинка: наклон поверхности в красном и зелёном, толщина в прозрачности
   const SP = 96, sprite = document.createElement('canvas'); sprite.width = sprite.height = SP;
   { const c = sprite.getContext('2d'), im = c.createImageData(SP, SP); for (let y = 0; y < SP; y++) for (let x = 0; x < SP; x++) { const u = ((x + .5) / SP * 2 - 1) * 1.45, v = ((y + .5) / SP * 2 - 1) * 1.45, l = Math.hypot(u, v), i = (y * SP + x) * 4, z = Math.max(1, l); im.data[i] = 127.5 + 127.5 * u / z; im.data[i + 1] = 127.5 - 127.5 * v / z; im.data[i + 3] = 255 * Math.min(1, Math.max(0, (1.45 - l) / .93)); } c.putImageData(im, 0, 0); }
-  // Стекло помнит следы: в красном палец (запотевает медленно), в зелёном дорожки капель (быстрее)
+  // Стекло помнит следы: в красном палец, в зелёном дорожки капель
   const canvas2 = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; }, [fog, fc] = canvas2(), [wet, wc] = canvas2();
   [0, 1].forEach(i => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); });
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.uniform1i(u.wipe, 0); gl.uniform1i(u.drops, 1);
-  let W, H, scale = Math.min(devicePixelRatio, 1.5), last = null, slow = 0, prev = 0, seen = 0, sim = null, dryA = 0, dryB = 0;
+  let W, H, scale = Math.min(devicePixelRatio, 1.5), last = null, slow = 0, prev = 0, seen = 0, sim = null, dry = 0;
   const F = 2; // след хранится в половинном размере
   function sharp() { canvas.width = W * scale; canvas.height = H * scale; gl.viewport(0, 0, canvas.width, canvas.height); }
   function resize() { W = innerWidth; H = innerHeight; sharp(); fog.width = Math.ceil(W / F); fog.height = Math.ceil(H / F); fc.fillStyle = '#000'; fc.fillRect(0, 0, fog.width, fog.height); const q = Math.min(1.5, Math.max(1, devicePixelRatio)); wet.width = W * q; wet.height = H * q; wc.setTransform(q, 0, 0, q, 0, 0); sim?.size(W, H); }
   addEventListener('resize', resize); resize();
   function rub(x, y) { fc.globalCompositeOperation = 'lighter'; fc.strokeStyle = '#f00'; fc.lineWidth = 46 / F; fc.lineCap = 'round'; fc.beginPath(); fc.moveTo((last?.x ?? x) / F, (last?.y ?? y) / F); fc.lineTo(x / F, y / F + .01); fc.stroke(); last = { x, y }; if (sim) for (const d of sim.list) if (Math.hypot(d.x - x, d.y - y) < 24) d.dead = true; }
+  // Каждая капля протирает за собой дорожку: крупная широкую и чистую, мелкая тонкую и бледнее. Потом стекло медленно запотевает
+  function trails(dt) {
+    fc.globalCompositeOperation = 'lighten'; fc.lineCap = 'round'; const same = new Map();
+    for (const d of sim.list) { const big = d.r > 6.5, w = Math.max(1, Math.round(d.show * (big ? .95 : .6) / F * 2) / 2), k = big ? w : -w; (same.get(k) || same.set(k, []).get(k)).push(d); }
+    for (const [k, list] of same) { fc.strokeStyle = k > 0 ? '#0f0' : 'rgb(0,112,0)'; fc.lineWidth = Math.abs(k); fc.beginPath(); for (const d of list) { fc.moveTo((d.x - d.vx * dt * 1.5) / F, (d.y - d.vy * dt * 1.5 - d.r * .4) / F); fc.lineTo(d.x / F, d.y / F); } fc.stroke(); }
+    dry += dt; if (dry > .2) { dry = 0; fc.globalCompositeOperation = 'multiply'; fc.fillStyle = 'rgb(244,244,255)'; fc.fillRect(0, 0, fog.width, fog.height); }
+  }
   function water(dt) {
-    fc.globalCompositeOperation = 'lighter'; fc.lineCap = 'round'; fc.strokeStyle = '#0f0';
-    for (const d of sim.list) if (d.r > 6.5) { fc.lineWidth = d.show * 1.35 / F; fc.beginPath(); fc.moveTo((d.x - d.vx * dt * 1.5) / F, (d.y - d.vy * dt * 1.5 - d.r * .4) / F); fc.lineTo(d.x / F, d.y / F); fc.stroke(); }
-    fc.globalCompositeOperation = 'multiply'; dryA += dt; dryB += dt; if (dryB > .035) { dryB = 0; fc.fillStyle = 'rgb(255,232,255)'; fc.fillRect(0, 0, fog.width, fog.height); } if (dryA > .2) { dryA = 0; fc.fillStyle = 'rgb(244,255,255)'; fc.fillRect(0, 0, fog.width, fog.height); }
+    trails(dt);
     wc.clearRect(0, 0, W, H); const put = (x, y, r, sx, sy) => { const w = r * 1.45 * sx, h = r * 1.45 * sy; wc.drawImage(sprite, x - w, y - h, w * 2, h * 2); };
     for (const d of sim.list) { const long = Math.min(.34, d.vy / 700), w = Math.sin(d.wob * 9) * d.wob * .22; if (d.r > 6.5) put(d.x - d.vx / (d.vy + 1) * d.show * .95, d.y - d.show * (.75 + long), d.show * .64, 1, 1.15); put(d.x, d.y, d.show, 1 - long * .3 + w, 1 + long * .5 - w); }
   }
   addEventListener('pointermove', e => rub(e.clientX, e.clientY)); addEventListener('pointerdown', e => { last = null; rub(e.clientX, e.clientY); });
   addEventListener('pointerup', () => { last = null; }); document.addEventListener('pointerleave', () => { last = null; });
   return function draw(ms, s) {
-    if (!sim) { sim = createDrops(W, H); for (let i = 0; i < 170; i++) sim.step(.05, s.rain); water(.02); }
+    if (!sim) { sim = createDrops(W, H); for (let i = 0; i < 170; i++) { sim.step(.05, s.rain); trails(.05); } water(.02); }
     const dt = Math.min(.05, (ms - (prev || ms)) / 1000); if (!s.still && dt > 0) { sim.step(dt, s.rain); water(dt); }
     if (prev && ms - prev < 400) { slow = slow * .95 + (ms - prev) * .05; if (++seen > 90 && slow > 30 && scale > .6) { scale *= .75; seen = 0; sharp(); } } prev = ms; // слабая видеокарта: снижаем чёткость
     [fog, wet].forEach((c, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
