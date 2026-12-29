@@ -33,6 +33,6 @@ python3 -m http.server
 
 Потом открой `http://localhost:8000`.
 
-Звук пальца: [window finger rub](https://freesound.org/s/443241/), автор damsur, CC0.
+Звук пальца: [Glass / window cleaning with cloth](https://freesound.org/s/580554/), автор peqdavid5, CC0.
 
 Шрифты Oranienbaum и Golos Text, лицензия SIL OFL 1.1.
